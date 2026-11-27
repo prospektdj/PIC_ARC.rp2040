@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80">
+
+<defs>
+ <linearGradient id="ceiling" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#15263e"/><stop offset="1" stop-color="#273d54"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#3c343e"/><stop offset="1" stop-color="#181829"/></linearGradient>
+ <pattern id="scan" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 1h2" stroke="#110c18" stroke-opacity=".3" stroke-width=".6"/></pattern>
+ <pattern id="brick" width="11" height="8" patternUnits="userSpaceOnUse"><path d="M0 0h11M0 4h11M0 0v4m5 0v4" fill="none" stroke="#020b16" stroke-opacity=".35" stroke-width=".65"/></pattern>
+</defs>
+<rect width="160" height="38" fill="url(#ceiling)"/>
+<rect y="38" width="160" height="30" fill="url(#floor)"/>
+<path d="M80 29 8 68m72-39-43 39m43-39-22 39m22-39v39m0-39 23 39m-23-39 44 39m-44-39 73 39M0 55h160M0 48h160M0 43h160M0 63h160" stroke="#322a42" stroke-width=".55" opacity=".8"/>
+<path d="M0 0 40 11 59 22 70 28V45L59 48 40 56 0 67Z" fill="#3c6d91"/>
+<path d="M0 0 25 7v53L0 67Z" fill="#5685a9"/>
+<path d="M25 7 40 11v45l-15 4Z" fill="#487599"/>
+<path d="M40 11 59 22v26l-19 8Z" fill="#315779"/>
+<path d="M59 22 70 28v17l-11 3Z" fill="#28485e"/>
+<path d="M0 0 40 11 59 22 70 28V45L59 48 40 56 0 67Z" fill="url(#brick)"/>
+<path d="M160 0 120 11 101 22 90 28v17l11 3 19 8 40 11Z" fill="#346080"/>
+<path d="M160 0 135 7v53l25 7Z" fill="#517da0"/>
+<path d="M135 7 120 11v45l15 4Z" fill="#416e91"/>
+<path d="M120 11 101 22v26l19 8Z" fill="#2d567a"/>
+<path d="M101 22 90 28v17l11 3Z" fill="#254761"/>
+<path d="M160 0 120 11 101 22 90 28v17l11 3 19 8 40 11Z" fill="url(#brick)"/>
+<path d="M1 14 69 32M0 53l69-13m91-26L91 32m69 21L91 40" fill="none" stroke="#9cc1d5" stroke-opacity=".4" stroke-width=".75"/>
+<path d="M70 27h20v18H70z" fill="#1d3047"/>
+<path d="M75 30h10v15H75z" fill="#32595a" stroke="#78a69f" stroke-width=".75"/>
+<path d="M77 32h6v12h-6z" fill="#203747"/><path d="M77 33h6" stroke="#bfff9e" stroke-width=".55"/>
+<path d="M66 40h3m22 0h3M80 31v4m0 8v4" stroke="#d6f4cf" opacity=".8" stroke-width=".5"/>
+<path d="M75 53h10v4h4l3 11H68l3-11h4Z" fill="#192233" stroke="#8096a4" stroke-width=".65"/>
+<path d="M77 47h6v16h-6z" fill="#74848e" stroke="#c6d3d3" stroke-width=".65"/>
+<path d="M78 48h4v5h-4z" fill="#16222d"/>
+<path d="M69 63h22l2 5H67Z" fill="#415268"/>
+<path d="M1 68h158v12H1z" fill="#10131e"/><path d="M1 68h158" stroke="#547090" stroke-width="1"/>
+<g font-family="monospace" font-size="5.5" font-weight="bold"><text x="5" y="76.5" fill="#a6ee85">HP 100</text><text x="59" y="76.5" fill="#d6dcee">POLF3D</text><text x="119" y="76.5" fill="#ffdd91">AMMO 24</text></g>
+<rect width="160" height="80" fill="url(#scan)"/>
+
+</svg>

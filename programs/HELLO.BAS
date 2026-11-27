@@ -1,0 +1,3 @@
+CLS RGB(BLACK)
+TEXT 80, 40, "Hello, World!", "CM", 7, 1, RGB(WHITE), RGB(BLACK)
+END
