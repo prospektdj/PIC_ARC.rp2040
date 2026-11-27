@@ -1,0 +1,85 @@
+PICO ARCADE 6 v1.0 PL
+=====================
+Sześć gier w MMBasic na Waveshare RP2040-LCD-0.96 Rev 2.0.
+
+SPRZĘT
+------
+Projekt korzysta z poziomego LCD 160 × 80 i konsoli USB tak jak POLF3D
+v1.3 PL. Wersja docelowa to PicoMite MMBasic 7.000057. Obraz pojawia się
+na płytce, a polecenia i klawisze wysyłasz przez Tera Term na komputerze.
+
+START
+-----
+1. Rozpakuj ZIP. Do płytki prześlij plik PICO6.BAS.
+2. Połącz się w Tera Term z tym samym portem COM co przy POLF3D.
+3. Przy znaku zachęty MMBasic wpisz:
+
+      XMODEM RECEIVE "A:/PICO6.BAS"
+
+4. W Tera Term wybierz File > Transfer > XMODEM > Send. Wskaż PICO6.BAS.
+5. Po zakończeniu transferu wpisz:
+
+      RUN "A:/PICO6.BAS"
+
+Przy ponownym uruchomieniu wystarczy polecenie z kroku 5. Jeśli program
+zgłosi inną rozdzielczość, sprawdź ją poleceniem PRINT MM.HRES, MM.VRES.
+Powinno wyświetlić 160 oraz 80. Klawisze wysyłaj z aktywnego okna Tera Term.
+
+MENU
+----
+W/S lub strzałki góra/dół wybierają pozycję. Enter ją zatwierdza.
+Klawisze 1–6 otwierają menu wybranej gry. R otwiera tablicę rekordów.
+Zmienisz na niej poziom trudności klawiszami A/D.
+X w menu głównym kończy program.
+
+W menu każdej gry są opcje GRAJ, INSTRUKCJA, POZIOM i LISTA GIER.
+Wybierz POZIOM i naciśnij Enter lub A/D, żeby zmienić trudność.
+W grze P otwiera pauzę z opcjami WZNÓW, OD NOWA i MENU GRY.
+M prowadzi z rozgrywki do menu gry. Ekran wyniku pozwala ponowić próbę.
+
+Każda gra ma trzy poziomy trudności. Ustawienia i rekordy zakończonych
+partii są przechowywane do zamknięcia programu. Każdy poziom ma osobny
+rekord.
+
+GRY I STEROWANIE
+----------------
+1. PONG
+   W/S lub góra/dół poruszają lewą paletką. Spacja serwuje. Gra
+   z komputerem trwa do siedmiu punktów. Odbicie od krawędzi
+   paletki zmienia kąt piłki.
+
+2. SNAKE
+   WASD lub strzałki zmieniają kierunek. Spacja rusza w prawo.
+   Zbieraj pomarańczowe punkty. Wąż rośnie i przyspiesza. Uważaj
+   na ściany i własny ogon.
+
+3. SPACE INVADERS
+   A/D lub lewo/prawo poruszają statkiem. Spacja strzela, a F
+   przełącza automatyczny ogień. Rozbijaj kolejne fale. Pociski
+   uszkadzają zielone osłony. Z oznacza życia, F numer fali.
+
+4. MINI PAC-MAN
+   WASD lub strzałki kierują Pac-Manem. Zbierz wszystkie kropki,
+   żeby otworzyć następny labirynt. Duże kropki na chwilę pozwalają
+   zjadać duchy. Środkowy tunel łączy obie strony planszy.
+
+5. TETRIS
+   A/D lub lewo/prawo przesuwają klocek. W lub góra obraca w prawo,
+   Z w lewo. S lub dół przyspiesza opadanie, a spacja zrzuca klocek
+   od razu. Niebieskie punkty pokazują miejsce lądowania. Po prawej
+   widać następny klocek.
+
+6. ARKANOID
+   A/D lub lewo/prawo poruszają paletką. Spacja wypuszcza piłkę.
+   Rozbij cegły w trzech powtarzających się układach. Biała kreska
+   na cegle oznacza, że wytrzyma dwa trafienia. Z oznacza życia,
+   L numer planszy.
+
+Pong, Space Invaders i Arkanoid reagują krótkim ruchem na każdy znak
+z terminala. Przytrzymanie klawisza korzysta z powtarzania klawiatury
+w systemie. Możesz też rytmicznie naciskać klawisz.
+
+WERYFIKACJA
+-----------
+Menu i rozgrywkę sprawdzono w MMB4L z symulacją bufora 160 × 80.
+Pierwsze uruchomienie na fizycznej płytce jest jeszcze do sprawdzenia.

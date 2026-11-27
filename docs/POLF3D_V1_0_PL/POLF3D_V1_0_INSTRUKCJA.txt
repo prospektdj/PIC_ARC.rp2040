@@ -1,0 +1,23 @@
+POLF3D 1.0 PL - PicoMite MMBasic
+Waveshare RP2040-LCD-0.96 Rev 2.0, ekran 160 x 80
+Firmware odniesienia: PicoMite 7.000057
+
+NOWOSCI
+- Trzecia bron: karabin (klawisz 3), oddzielna amunicja K
+- Pokonani przeciwnicy pozostawiaja paczke 15 nabojow karabinu
+- Krotkie zolte znaczniki trafienia na celowniku
+- Uaktualniony ekran pomocy, trzy modele broni w widoku FPS
+- Zachowane polskie menu, 6 poziomow, wyjscia i mapa
+
+STEROWANIE
+W/S - przod/tyl, A/D - obrot, SPACJA - strzal
+1 - pistolet, 2 - strzelba, 3 - karabin
+E - drzwi/sekrety, Q - mapa, T - radar, C - celownik
+F - detale, P - pauza, M - menu, X - wyjscie
+
+WAZNE
+Zachowany renderer 32 promieni z FRAMEBUFFER COPY F,N.
+Wszystkie wartosci kolorow okregow pozostaja w poprawnej skladni.
+Nowe operacje graficzne to tylko kilka krotszych linii i prostokatow.
+Przed uruchomieniem zachowaj sprawdzona wersje v0.9.
+Kod nie zostal wykonany na fizycznym PicoMite: moze wymagac poprawek.

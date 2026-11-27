@@ -1,0 +1,16 @@
+POLF3D v1.1 PL (PicoMite 7.000057)
+
+NOWOSCI:
+- 7. poziom: BASTION
+- finalowy dowodca z 14 punktami zdrowia
+- 500 bonusowych punktow za dowodce
+- 1000 punktow za zwyciestwo
+- I: ekran raportu misji (strzaly, trafienia, zabici wrogowie)
+- nowy rozklad zapasow w 7. etapie
+
+Sterowanie: W/S ruch A/D obrot SPACJA strzal, 1/2/3 bron,
+E drzwi, T radar, C celownik, Q mapa, P pauza, I raport,
+M menu, X wyjscie.
+
+Zachowano 32 promienie, FRAMEBUFFER COPY F,N.
+To wersja testowa, nie sprawdzona na fizycznym PicoMite.

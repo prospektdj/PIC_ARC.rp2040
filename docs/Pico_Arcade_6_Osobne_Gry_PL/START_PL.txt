@@ -1,0 +1,80 @@
+PICO ARCADE 6 v1.0 PL
+Sześć samodzielnych gier
+========================
+
+Waveshare RP2040-LCD-0.96 Rev 2.0, LCD 160 × 80 w poziomie.
+Wersja docelowa to PicoMite MMBasic 7.000057. Ekran pokazuje grę,
+a klawisze wysyłasz z aktywnego okna terminala USB.
+
+PLIKI
+-----
+PONG.BAS       Pong
+SNAKE.BAS      Snake
+INVADERS.BAS   Space Invaders
+PACMAN.BAS     Mini Pac-Man
+TETRIS.BAS     Tetris
+ARKANOID.BAS   Arkanoid
+
+URUCHOMIENIE
+------------
+1. Wybierz plik .BAS i połącz się z portem COM płytki w Tera Term.
+2. W MMBasic wpisz polecenie odbioru. Dla Ponga będzie to
+
+      XMODEM RECEIVE "A:/PONG.BAS"
+
+3. W Tera Term wybierz File > Transfer > XMODEM > Send i wskaż PONG.BAS.
+4. Po zakończeniu transferu uruchom grę poleceniem
+
+      RUN "A:/PONG.BAS"
+
+Dla innych gier w obu poleceniach wpisz ich nazwę pliku z tabeli.
+Każda gra zawiera cały potrzebny kod i uruchamia się we własnym menu.
+
+MENU
+----
+W/S lub strzałki góra/dół wybierają pozycję, a Enter zatwierdza.
+Każda gra ma opcje GRAJ, INSTRUKCJA, POZIOM i WYJŚCIE. Wybierz POZIOM
+i naciśnij Enter lub A/D, żeby zmienić trudność. R w menu pokazuje
+trzy rekordy, po jednym dla każdego poziomu. Rekordy pozostają
+dostępne do zamknięcia gry.
+
+P otwiera pauzę z opcjami WZNÓW, OD NOWA i MENU GRY. M prowadzi
+z rozgrywki do menu. X w menu głównym wraca do konsoli MMBasic.
+
+GRY I STEROWANIE
+----------------
+1. PONG
+   W/S lub góra/dół poruszają lewą paletką. Spacja serwuje. Gra
+   z komputerem trwa do siedmiu punktów. Odbicie od krawędzi
+   paletki zmienia kąt piłki.
+
+2. SNAKE
+   WASD lub strzałki zmieniają kierunek. Spacja rusza w prawo.
+   Zbieraj pomarańczowe punkty. Wąż rośnie i przyspiesza. Uważaj
+   na ściany i własny ogon.
+
+3. SPACE INVADERS
+   A/D lub lewo/prawo poruszają statkiem. Spacja strzela, a F
+   przełącza automatyczny ogień. Rozbijaj kolejne fale. Pociski
+   uszkadzają zielone osłony. Z oznacza życia, F numer fali.
+
+4. MINI PAC-MAN
+   WASD lub strzałki kierują Pac-Manem. Zbierz wszystkie kropki,
+   żeby otworzyć następny labirynt. Duże kropki na chwilę pozwalają
+   zjadać duchy. Środkowy tunel łączy obie strony planszy.
+
+5. TETRIS
+   A/D lub lewo/prawo przesuwają klocek. W lub góra obraca w prawo,
+   Z w lewo. S lub dół przyspiesza opadanie, a spacja zrzuca klocek
+   od razu. Niebieskie punkty pokazują miejsce lądowania. Po prawej
+   widać następny klocek.
+
+6. ARKANOID
+   A/D lub lewo/prawo poruszają paletką. Spacja wypuszcza piłkę.
+   Rozbij cegły w trzech powtarzających się układach. Biała kreska
+   na cegle oznacza, że wytrzyma dwa trafienia. Z oznacza życia,
+   L numer planszy.
+
+Pong, Space Invaders i Arkanoid reagują krótkim ruchem na każdy znak
+z terminala. Przytrzymanie klawisza korzysta z powtarzania klawiatury
+w systemie. Możesz też rytmicznie naciskać klawisz.

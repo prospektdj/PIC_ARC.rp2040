@@ -1,0 +1,94 @@
+PICO ARCADE 4 v2.0 PL
+Cztery samodzielne gry w poziomie
+
+Waveshare RP2040-LCD-0.96 Rev 2.0, ekran 160 × 80.
+Wersja docelowa to PicoMite MMBasic 7.000057.
+Menu, pauza i ekran rekordów korzystają z układu Pico Arcade 6.
+Sterowanie odbywa się przez klawiaturę w aktywnym terminalu USB,
+np. Tera Term.
+
+PLIKI
+
+WYSCIGI.BAS   Kolorowa droga, trzy pasy, ruch uliczny i krótkie turbo.
+CZOLGI.BAS    Szeroka arena, czołgi, pociski i niszczalne ceglane osłony.
+ZABA.BAS      Rzeka, ruchome kładki, zielone brzegi i trzy żółte cele.
+FILL.BAS      Kolorowe klocki, wyrzutnia i znikające pełne rzędy.
+
+Każdy plik zawiera cały potrzebny kod. Tempo i wielkość plansz
+są dopasowane do poziomego ekranu.
+Na LCD użyto napisów bez polskich znaków ze względu na czcionkę PicoMite.
+
+URUCHOMIENIE
+
+Najpierw sprawdź w konsoli
+
+    PRINT MM.HRES, MM.VRES
+
+Wymagany wynik to 160 i 80.
+Wgraj wybrany plik przez XMODEM. Przykład dla wyścigów
+
+    XMODEM RECEIVE "A:/WYSCIGI.BAS"
+
+W Tera Term wybierz File > Transfer > XMODEM > Send,
+wskaż WYSCIGI.BAS i zaczekaj na zakończenie przesyłania.
+Następnie wpisz
+
+    RUN "A:/WYSCIGI.BAS"
+
+Dla pozostałych gier podstaw ich nazwy w obu poleceniach.
+
+ORIENTACJA LCD
+
+Jeżeli powyższy test pokazuje 160 i 80, przejdź do uruchomienia gry.
+Jeżeli działający LCD jest obecnie ustawiony na 80 × 160, zapisz wynik
+OPTION LIST i zmień samą orientację. Wpisuj polecenia pojedynczo.
+Po każdym poczekaj na znak > i w razie potrzeby ponownie otwórz port COM.
+
+    OPTION LCDPANEL DISABLE
+    OPTION LCDPANEL ST7735S, LANDSCAPE, GP8, GP12, GP9, GP25
+
+Jeżeli obraz jest odwrócony o 180°, przy ponownej konfiguracji użyj
+RLANDSCAPE. Jeżeli w swojej wcześniejszej linii OPTION LCDPANEL
+miałeś parametr INVERT, zachowaj go.
+
+Jeżeli konfigurujesz płytkę od zera po przywróceniu PicoMite, ustaw
+kolejno poniższe opcje, czekając po każdej na powrót konsoli.
+
+    OPTION HEARTBEAT OFF
+    OPTION SYSTEM SPI GP10, GP11, GP28
+    OPTION LCDPANEL ST7735S, LANDSCAPE, GP8, GP12, GP9, GP25
+
+Po zakończeniu jeszcze raz sprawdź PRINT MM.HRES, MM.VRES.
+
+MENU I PRZYCISKI
+
+W/S lub góra/dół wybiera opcję, a Enter lub spacja zatwierdza.
+POZIOM pozwala wybrać LATWY, NORMALNY lub TRUDNY.
+R w głównym menu pokazuje osobne rekordy trzech poziomów.
+Rekordy są dostępne do zamknięcia programu.
+P podczas gry otwiera pauzę z opcjami WZNÓW, OD NOWA i MENU GRY.
+M lub Esc wraca z gry do menu, a X w menu kończy program.
+
+WYŚCIGI
+A/D lub lewo/prawo zmienia pas. Spacja lub W daje chwilowe turbo.
+Za każdy ominięty samochód dostajesz 10 punktów.
+Kolejne etapy zwiększają tempo. Masz trzy życia.
+
+CZOŁGI
+WASD lub strzałki kierują czołgiem, spacja strzela.
+Ceglane osłony można zniszczyć. Każda pokonana fala otwiera następną.
+Zniszczenie czołgu daje 100 punktów, ukończenie fali dodatkowo 50.
+Masz trzy życia.
+
+ŻABA
+WASD lub strzałki wykonują skok.
+Kładka niesie stojącą na niej żabę. Woda i spłynięcie poza bok planszy
+kosztują życie. Zajmij wszystkie trzy żółte cele, żeby przejść dalej.
+Cel daje 100 punktów, ukończenie etapu dodatkowo 50. Masz trzy życia.
+
+FILL SHOOTING
+A/D lub lewo/prawo przesuwa wyrzutnię. Spacja lub W wystrzeliwuje klocek.
+Klocek zatrzymuje się pod pierwszym klockiem w swojej kolumnie lub
+przy suficie. Pełny rząd znika, a rzędy pod nim przesuwają się w górę.
+Za linię dostajesz 100 punktów. Wskaźnik OPAD odmierza czas do
+następnego przesunięcia całej konstrukcji w dół.

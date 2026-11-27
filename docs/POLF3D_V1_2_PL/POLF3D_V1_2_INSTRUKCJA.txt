@@ -1,0 +1,14 @@
+POLF3D v1.2 PL - PicoMite 7.000057 / Waveshare RP2040-LCD-0.96 Rev 2.0
+
+NOWOSCI
+- Wzory cegiel, drzwi i paneli (F wlacza/wylacza detale)
+- Dodatkowe elementy sylwetek przeciwnikow
+- Pasek zdrowia w HUD
+- Odnowiony naglowek menu z logo POLF3D
+
+BEZ ZMIAN: 7 map, uzbrojenie, radar, logika wyjscia,
+32 promienie, FRAMEBUFFER COPY F,N.
+
+URUCHOMIENIE
+Przeslij BAS przez terminal PicoMite, wpisz RUN.
+Zachowaj kopie wersji 1.1. Program wymaga testu na urzadzeniu.

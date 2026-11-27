@@ -1,0 +1,22 @@
+POLF3D v1.3 PL - PicoMite MMBasic 7.000057
+Waveshare RP2040-LCD-0.96 Rev 2.0 (160x80)
+
+NOWOSCI
+- R: szybki obrot o 180 stopni
+- N: wlacz/wylacz kierunkowskaz do wyjscia z etapu
+- Licznik zywych przeciwnikow W w dolnym HUD
+- Czerwona ramka po otrzymaniu obrazen
+- Trzy zestawy kolorystyczne tla, zalezne od etapu
+
+ZACHOWANO
+- 7 etapow, trzy bronie, boss, radar, mapa
+- 32 promienie, FRAMEBUFFER WRITE F i COPY F,N
+- Polski interfejs i logo POLF3D
+
+W/S ruch, A/D obrot, R szybki obrot, SPACE strzal
+1/2/3 bron, E drzwi, T radar, N kierunek celu
+Q mapa, C celownik, F detale, I raport, P pauza
+M menu, X wyjscie
+
+Wersja testowa: brak testu na fizycznym RP2040.
+Zachowaj kopie dzialajacego POLF3D v1.2.

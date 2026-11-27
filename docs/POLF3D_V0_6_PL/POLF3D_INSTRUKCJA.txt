@@ -1,0 +1,36 @@
+POLF3D v0.6 PL - instrukcja
+============================
+Platforma: Waveshare RP2040-LCD-0.96 Rev 2.0
+Firmware: PicoMite MMBasic 7.000057
+Ekran: 160x80 ST7735S (musi byc wczesniej skonfigurowany)
+Sterowanie: klawiatura terminala USB
+
+Uruchomienie:
+1. Zachowaj kopie starszego pliku DOOM_PICO_V0_5_PL.BAS.
+2. Przeslij POLF3D_V0_6_PL.BAS do PicoMite.
+3. Wykonaj RUN, jesli program w pamieci, albo RUN "POLF3D_V0_6_PL.BAS".
+
+STEROWANIE:
+W/S - przod / tyl
+A/D - obrot
+SPACJA - strzal
+1/2 - pistolet / strzelba
+E - otwarcie drzwi (wymaga klucza) lub sekretnego przejscia
+Q - mapa
+F - szczegoly scian wl./wyl.
+P - pauza
+M - menu
+X - wyjscie do BASIC
+
+NOWOSCI:
+- nowa nazwa POLF3D i polskie menu
+- poziom 6: Stara Twierdza
+- sekretny segment sciany, ktory mozna otworzyc klawiszem E
+- skarb z bonusem punktowym
+- lepszy rysunek scian w trybie detali
+- statystyka odnalezionych sekretow na mapie
+
+WAZNE:
+Gra jest wersja testowa; nie zostala uruchomiona na fizycznym RP2040.
+Zachowano 32 promienie i synchroniczne FRAMEBUFFER COPY F,N.
+Polskie komunikaty sa bez znakow diakrytycznych ze wzgledu na czcionke.

@@ -1,0 +1,70 @@
+BRICK GAME 9999 IN 1 | PICO ARCADE
+Cztery gry w pionie, wersja 1.0 PL
+
+Waveshare RP2040-LCD-0.96 Rev 2.0, wbudowany LCD 80 × 160.
+Wersja docelowa to PicoMite MMBasic 7.000057 z wcześniejszych gier.
+Obraz jest na LCD, a klawisze wysyłasz z terminala USB, np. Tera Term.
+
+PLIKI
+
+WYSCIGI.BAS   02  Trzy pasy, ruch uliczny i chwilowe turbo.
+CZOLGI.BAS    04  Fale czołgów i osłony, które można przestrzelić.
+ZABA.BAS      07  Przeprawa po ruchomych kładkach do trzech celów.
+FILL.BAS      08  Strzelanie klockami w luki w opadających rzędach.
+
+Każdy plik uruchamia się samodzielnie. Napisy na LCD są bez polskich
+znaków, żeby mieściły się w czcionce PicoMite.
+
+USTAWIENIE EKRANU W PIONIE
+
+1. W konsoli MMBasic wpisz OPTION LIST i zachowaj wynik. Przyda się
+   przy powrocie do gier z poprzedniej paczki.
+2. Jeśli wbudowany LCD już działa w poziomie, wpisz kolejno poniższe
+   polecenia. Po każdym poczekaj na ponowne pojawienie się monitu >.
+
+      OPTION LCDPANEL DISABLE
+      OPTION LCDPANEL ST7735S, PORTRAIT, GP8, GP12, GP9, GP25
+
+   Jeżeli ekran jest obrócony o 180°, ponów konfigurację z RPORTRAIT
+   zamiast PORTRAIT. Jeżeli poprzednie ustawienie miało parametr
+   INVERT, zachowaj go w nowym poleceniu.
+3. Wpisz PRINT MM.HRES, MM.VRES. Oczekiwany wynik to 80 i 160.
+
+Jeśli konfigurujesz PicoMite od zera, przed poleceniem
+OPTION LCDPANEL ST7735S zwolnij GP25 dla podświetlenia i ustaw SPI.
+
+      OPTION HEARTBEAT OFF
+      OPTION SYSTEM SPI GP10, GP11, GP28
+
+Do wcześniejszych gier w poziomie wrócisz przez OPTION LCDPANEL DISABLE
+i odtworzenie swojej wcześniejszej linii OPTION LCDPANEL z OPTION LIST.
+
+PRZENIESIENIE GRY
+
+1. Rozpakuj ZIP i w konsoli PicoMite wpisz, np. dla wyścigów
+
+      XMODEM RECEIVE "A:/WYSCIGI.BAS"
+
+2. W Tera Term wybierz File > Transfer > XMODEM > Send i wskaż
+   plik WYSCIGI.BAS.
+3. Po przesłaniu wpisz
+
+      RUN "A:/WYSCIGI.BAS"
+
+Dla kolejnych gier podstaw odpowiednią nazwę pliku w obu poleceniach.
+
+STEROWANIE
+
+Menu        W/S lub strzałki góra/dół. Enter lub spacja zatwierdza.
+            Po wybraniu POZIOM użyj Enter lub A/D. R pokazuje rekordy.
+            X w menu głównym wraca do konsoli.
+W trakcie   P otwiera pauzę. M lub Esc wraca do menu gry.
+Wyścigi     A/D lub lewo/prawo zmienia pas. Spacja lub W daje turbo.
+Czołgi      WASD lub strzałki kierują czołgiem. Spacja strzela.
+Żaba        WASD lub strzałki wykonują skok. Gdy stoisz na kładce,
+            nurt przesuwa cię razem z nią. Zajmij wszystkie trzy cele.
+Fill        A/D lub lewo/prawo przesuwa wyrzutnię. Spacja lub W
+            wystrzeliwuje klocek. Pełny rząd znika.
+
+P oznacza punkty, L etap, a Z pozostałe życia. Rekordy są osobne dla
+każdego poziomu trudności i dostępne do zamknięcia danego programu.

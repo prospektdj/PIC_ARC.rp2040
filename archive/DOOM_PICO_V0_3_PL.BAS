@@ -1,0 +1,638 @@
+' DOOM PICO v0.3 PL - PSEUDO 3D FPS
+' Waveshare RP2040-LCD-0.96 Rev 2.0
+' PicoMite MMBasic 7.000057 - LCD 160 x 80
+' Wymaga skonfigurowanego LCD i terminala USB
+' Napisy LCD bez polskich znakow z uwagi na czcionke PicoMite
+' Rendering: synchronous FRAMEBUFFER COPY F,N
+'
+OPTION EXPLICIT
+OPTION BASE 1
+
+CONST SW = 160
+CONST SH = 80
+CONST VH = 64
+CONST PI2 = 6.283185307
+CONST FOV = 1.05
+CONST RAYS = 32
+CONST STEP3D = 0.25
+CONST FAR3D = 12
+
+DIM maze$(12)
+DIM dist(32) AS FLOAT
+DIM px AS FLOAT, py AS FLOAT, pa AS FLOAT
+DIM nx AS FLOAT, ny AS FLOAT
+DIM ang AS FLOAT, dx AS FLOAT, dy AS FLOAT
+DIM rx AS FLOAT, ry AS FLOAT, dd AS FLOAT
+DIM correctD AS FLOAT, wallH AS INTEGER
+DIM wallTop AS INTEGER, wallBottom AS INTEGER
+DIM i AS INTEGER, j AS INTEGER, x AS INTEGER
+DIM c AS INTEGER, quit AS INTEGER, playing AS INTEGER
+DIM lives AS INTEGER, ammo AS INTEGER, score AS INTEGER
+DIM kills AS INTEGER, shotFlash AS INTEGER, invuln AS INTEGER
+DIM enemyX(3) AS FLOAT, enemyY(3) AS FLOAT
+DIM enemyAlive(3) AS INTEGER
+DIM ex AS FLOAT, ey AS FLOAT, front AS FLOAT, side AS FLOAT
+DIM screenX AS INTEGER, enemyH AS INTEGER, enemyW AS INTEGER
+DIM enemyD AS FLOAT, k$ AS STRING, gameState AS INTEGER
+DIM hit AS INTEGER, aim AS FLOAT, best AS FLOAT, target AS INTEGER
+DIM wallC AS INTEGER, clock AS INTEGER
+DIM frameNum AS INTEGER
+DIM level AS INTEGER, hp AS INTEGER, armor AS INTEGER
+DIM keys AS INTEGER, weapon AS INTEGER, shells AS INTEGER
+DIM pickupX(6) AS FLOAT, pickupY(6) AS FLOAT
+DIM pickupKind(6) AS INTEGER, pickupOn(6) AS INTEGER
+DIM pickupD AS FLOAT, pickupSX AS INTEGER, pickupH AS INTEGER
+DIM wallType AS INTEGER, wallShade AS INTEGER
+DIM prevKey$ AS STRING, savedTime AS INTEGER
+DIM enemyHP(3) AS INTEGER, totalKills AS INTEGER
+DIM msg$ AS STRING, msgTimer AS INTEGER
+DIM mapLevel AS INTEGER
+
+maze$(1)  = "111111111111"
+maze$(2)  = "100000000001"
+maze$(3)  = "101100010001"
+maze$(4)  = "100000010001"
+maze$(5)  = "100011000001"
+maze$(6)  = "100000000101"
+maze$(7)  = "101000100001"
+maze$(8)  = "100000000001"
+maze$(9)  = "100010001001"
+maze$(10) = "100000000001"
+maze$(11) = "100000000001"
+maze$(12) = "111111111111"
+
+FRAMEBUFFER CREATE
+FRAMEBUFFER WRITE F
+gameState = 0
+quit = 0
+
+DO WHILE quit = 0
+  IF gameState = 0 THEN
+    CLS RGB(BLACK)
+    TEXT 19, 6, "DOOM PICO 0.3",,,, RGB(CYAN)
+    LINE 9, 22, 150, 22, 1, RGB(BLUE)
+    TEXT 13, 29, "1 - GRAJ",,,, RGB(GREEN)
+    TEXT 13, 43, "2 - POMOC",,,, RGB(WHITE)
+    TEXT 13, 57, "0 - WYJSCIE",,,, RGB(WHITE)
+    FRAMEBUFFER COPY F,N
+    DO
+      k$ = UCASE$(INKEY$)
+      IF k$ = "1" THEN
+        InitGame
+        gameState = 1
+        EXIT DO
+      ENDIF
+      IF k$ = "2" THEN
+        gameState = 2
+        EXIT DO
+      ENDIF
+      IF k$ = "0" OR k$ = "X" THEN
+        quit = 1
+        EXIT DO
+      ENDIF
+      PAUSE 25
+    LOOP
+  ENDIF
+
+  IF gameState = 2 THEN
+    CLS RGB(BLACK)
+    TEXT 4, 2, "STEROWANIE",,,,RGB(CYAN)
+    TEXT 4, 16, "A/D OBROT W/S RUCH",,,,RGB(WHITE)
+    TEXT 4, 28, "SPACJA STRZAL  P PAUZA",,,,RGB(WHITE)
+    TEXT 4, 40, "Q MAPA M MENU X KON",,,,RGB(WHITE)
+    TEXT 4, 57, "KLAWISZ = POWROT",,,,RGB(GREEN)
+    FRAMEBUFFER COPY F,N
+    DO
+      k$ = INKEY$
+      IF k$ <> "" THEN EXIT DO
+      PAUSE 25
+    LOOP
+    gameState = 0
+  ENDIF
+
+  IF gameState = 1 THEN
+    clock = TIMER
+    DO WHILE gameState = 1
+      k$ = UCASE$(INKEY$)
+      IF k$ = "A" THEN pa = pa - 0.18
+      IF k$ = "D" THEN pa = pa + 0.18
+      IF pa < 0 THEN pa = pa + PI2
+      IF pa >= PI2 THEN pa = pa - PI2
+
+      IF k$ = "W" OR k$ = "S" THEN
+        nx = px + COS(pa) * 0.25
+        ny = py + SIN(pa) * 0.25
+        IF k$ = "S" THEN
+          nx = px - COS(pa) * 0.20
+          ny = py - SIN(pa) * 0.20
+        ENDIF
+        IF IsWall(nx,py) = 0 THEN px = nx
+        IF IsWall(px,ny) = 0 THEN py = ny
+      ENDIF
+
+      IF k$ = "1" THEN weapon = 1
+      IF k$ = "2" AND shells > 0 THEN weapon = 2
+      IF k$ = "E" THEN OpenDoor
+      IF k$ = " " THEN
+        IF weapon = 1 AND ammo > 0 THEN
+          ammo = ammo - 1
+          shotFlash = 3
+          Shoot
+        ELSEIF weapon = 2 AND shells > 0 THEN
+          shells = shells - 1
+          shotFlash = 4
+          Shoot
+        ELSE
+          msg$ = "BRAK AMUNICJI"
+          msgTimer = 15
+        ENDIF
+      ENDIF
+      IF k$ = "P" THEN
+        PauseGame
+      ENDIF
+      IF k$ = "Q" THEN
+        ShowMap
+      ENDIF
+      IF k$ = "M" THEN
+        gameState = 0
+        EXIT DO
+      ENDIF
+      IF k$ = "X" THEN
+        quit = 1
+        gameState = 0
+        EXIT DO
+      ENDIF
+
+      IF gameState <> 1 THEN EXIT DO
+      frameNum = frameNum + 1
+      IF frameNum MOD 8 = 0 THEN UpdateEnemies
+      CheckPickups
+      RenderGame
+      IF shotFlash > 0 THEN shotFlash = shotFlash - 1
+      IF invuln > 0 THEN invuln = invuln - 1
+      IF msgTimer > 0 THEN msgTimer = msgTimer - 1
+      IF gameState <> 1 THEN EXIT DO
+
+      IF kills = totalKills THEN
+        IF level < 3 THEN
+          CLS RGB(BLACK)
+          TEXT 15, 12, "POZIOM " + STR$(level) + " OK",,,,RGB(GREEN)
+          TEXT 13, 38, "DOWOLNY KLAWISZ",,,,RGB(CYAN)
+          FRAMEBUFFER COPY F,N
+          WaitKey
+          level = level + 1
+          InitLevel
+          clock = TIMER
+        ELSE
+          CLS RGB(BLACK)
+          TEXT 14, 10, "ZWYCIESTWO!",,,,RGB(GREEN)
+          TEXT 12, 30, "PUNKTY:" + STR$(score),,,,RGB(WHITE)
+          TEXT 12, 55, "DOWOLNY KLAWISZ",,,,RGB(CYAN)
+          FRAMEBUFFER COPY F,N
+          WaitKey
+          gameState = 0
+          EXIT DO
+        ENDIF
+      ENDIF
+      IF hp <= 0 THEN
+        CLS RGB(BLACK)
+        TEXT 30, 9, "KONIEC GRY",,,,RGB(RED)
+        TEXT 12, 29, "PUNKTY:" + STR$(score),,,,RGB(WHITE)
+        TEXT 12, 55, "DOWOLNY KLAWISZ",,,,RGB(CYAN)
+        FRAMEBUFFER COPY F,N
+        WaitKey
+        gameState = 0
+        EXIT DO
+      ENDIF
+      ' Limit frame rate without increasing display traffic
+      IF TIMER - clock < 100 THEN PAUSE 100 - (TIMER - clock)
+      clock = TIMER
+    LOOP
+  ENDIF
+LOOP
+
+FRAMEBUFFER WRITE N
+FRAMEBUFFER CLOSE
+CLS RGB(BLACK)
+PRINT "DOOM PICO: zakonczono gre"
+END
+
+SUB InitGame
+  px = 1.5
+  py = 1.5
+  pa = 0.0
+  level = 1
+  hp = 100
+  armor = 0
+  ammo = 30
+  shells = 8
+  weapon = 1
+  score = 0
+  invuln = 0
+  shotFlash = 0
+  frameNum = 0
+  InitLevel
+  msg$ = ""
+  msgTimer = 0
+END SUB
+
+SUB InitLevel
+  IF level = 1 THEN
+    maze$(1)  = "111111111111"
+    maze$(2)  = "100000000001"
+    maze$(3)  = "101100010001"
+    maze$(4)  = "100000010001"
+    maze$(5)  = "100011000001"
+    maze$(6)  = "100000000101"
+    maze$(7)  = "101000100001"
+    maze$(8)  = "100000000001"
+    maze$(9)  = "100010001001"
+    maze$(10) = "100000000001"
+    maze$(11) = "100000000001"
+    maze$(12) = "111111111111"
+    enemyX(1) = 5.5: enemyY(1) = 2.5
+    enemyX(2) = 8.5: enemyY(2) = 5.5
+    enemyX(3) = 7.5: enemyY(3) = 9.5
+    pickupX(1) = 3.5: pickupY(1) = 1.5: pickupKind(1) = 1
+    pickupX(2) = 6.5: pickupY(2) = 3.5: pickupKind(2) = 2
+    pickupX(3) = 8.5: pickupY(3) = 7.5: pickupKind(3) = 3
+    pickupX(4) = 3.5: pickupY(4) = 9.5: pickupKind(4) = 4
+    pickupX(5) = 9.5: pickupY(5) = 10.5: pickupKind(5) = 1
+    pickupX(6) = 8.5: pickupY(6) = 10.5: pickupKind(6) = 2
+  ELSEIF level = 2 THEN
+    maze$(1)  = "111111111111"
+    maze$(2)  = "100000000001"
+    maze$(3)  = "101101011101"
+    maze$(4)  = "100001000001"
+    maze$(5)  = "100000020001"
+    maze$(6)  = "101100010101"
+    maze$(7)  = "100000000001"
+    maze$(8)  = "100011000001"
+    maze$(9)  = "100000010001"
+    maze$(10) = "100100000001"
+    maze$(11) = "100000000001"
+    maze$(12) = "111111111111"
+    enemyX(1) = 4.5: enemyY(1) = 3.5
+    enemyX(2) = 9.5: enemyY(2) = 6.5
+    enemyX(3) = 8.5: enemyY(3) = 10.5
+    pickupX(1) = 3.5: pickupY(1) = 1.5: pickupKind(1) = 4
+    pickupX(2) = 6.5: pickupY(2) = 4.5: pickupKind(2) = 2
+    pickupX(3) = 4.5: pickupY(3) = 6.5: pickupKind(3) = 1
+    pickupX(4) = 2.5: pickupY(4) = 10.5: pickupKind(4) = 3
+    pickupX(5) = 9.5: pickupY(5) = 10.5: pickupKind(5) = 2
+    pickupX(6) = 5.5: pickupY(6) = 8.5: pickupKind(6) = 1
+  ELSE
+    maze$(1)  = "111111111111"
+    maze$(2)  = "100000000001"
+    maze$(3)  = "101011001101"
+    maze$(4)  = "100000000001"
+    maze$(5)  = "110100010101"
+    maze$(6)  = "100000000001"
+    maze$(7)  = "101001020101"
+    maze$(8)  = "100000000001"
+    maze$(9)  = "100101100001"
+    maze$(10) = "100000000001"
+    maze$(11) = "100000000001"
+    maze$(12) = "111111111111"
+    enemyX(1) = 6.5: enemyY(1) = 3.5
+    enemyX(2) = 8.5: enemyY(2) = 5.5
+    enemyX(3) = 9.5: enemyY(3) = 9.5
+    pickupX(1) = 3.5: pickupY(1) = 1.5: pickupKind(1) = 2
+    pickupX(2) = 5.5: pickupY(2) = 5.5: pickupKind(2) = 4
+    pickupX(3) = 8.5: pickupY(3) = 3.5: pickupKind(3) = 1
+    pickupX(4) = 4.5: pickupY(4) = 7.5: pickupKind(4) = 3
+    pickupX(5) = 8.5: pickupY(5) = 10.5: pickupKind(5) = 2
+    pickupX(6) = 2.5: pickupY(6) = 9.5: pickupKind(6) = 1
+  ENDIF
+  px = 1.5: py = 1.5: pa = 0
+  keys = 0: kills = 0: totalKills = 3
+  invuln = 36
+  msg$ = "POZIOM " + STR$(level)
+  msgTimer = 22
+  FOR j = 1 TO 3
+    enemyAlive(j) = 1
+    enemyHP(j) = 1
+    IF level = 2 THEN enemyHP(j) = 2
+    IF level = 3 THEN enemyHP(j) = 3
+  NEXT j
+  FOR j = 1 TO 6
+    pickupOn(j) = 1
+  NEXT j
+END SUB
+
+SUB CheckPickups
+  LOCAL n AS INTEGER, dd2 AS FLOAT
+  FOR n = 1 TO 6
+    IF pickupOn(n) THEN
+      dd2 = (pickupX(n)-px)^2 + (pickupY(n)-py)^2
+      IF dd2 < 0.23 THEN
+        pickupOn(n) = 0
+        SELECT CASE pickupKind(n)
+          CASE 1
+            msg$ = "ZDROWIE +30"
+            hp = hp + 30
+            IF hp > 100 THEN hp = 100
+          CASE 2
+            msg$ = "AMUNICJA +12"
+            ammo = ammo + 12
+            IF ammo > 99 THEN ammo = 99
+            shells = shells + 3
+            IF shells > 30 THEN shells = 30
+          CASE 3
+            msg$ = "PANCERZ +40"
+            armor = armor + 40
+            IF armor > 100 THEN armor = 100
+          CASE 4
+            msg$ = "ZEBRANO KLUCZ"
+            keys = keys + 1
+        END SELECT
+        score = score + 25
+        msgTimer = 20
+      ENDIF
+    ENDIF
+  NEXT n
+END SUB
+
+SUB OpenDoor
+  LOCAL nx2 AS INTEGER, ny2 AS INTEGER
+  LOCAL row$ AS STRING
+  nx2 = INT(px + COS(pa)*0.85)
+  ny2 = INT(py + SIN(pa)*0.85)
+  IF nx2 < 0 OR nx2 > 11 OR ny2 < 0 OR ny2 > 11 THEN EXIT SUB
+  IF MID$(maze$(ny2+1),nx2+1,1) <> "2" THEN EXIT SUB
+  IF keys < 1 THEN
+    msg$ = "BRAK KLUCZA"
+    msgTimer = 20
+    EXIT SUB
+  ENDIF
+  row$ = maze$(ny2+1)
+  row$ = LEFT$(row$,nx2) + "0" + MID$(row$,nx2+2)
+  maze$(ny2+1) = row$
+  keys = keys - 1
+  score = score + 50
+  msg$ = "DRZWI OTWARTE"
+  msgTimer = 20
+END SUB
+
+FUNCTION IsWall(xx, yy)
+  IF xx < 0 OR yy < 0 OR xx >= 12 OR yy >= 12 THEN
+    IsWall = 1
+  ELSE
+    IsWall = VAL(MID$(maze$(INT(yy)+1),INT(xx)+1,1))
+  ENDIF
+END FUNCTION
+
+SUB RenderGame
+  FRAMEBUFFER WRITE F
+  CLS RGB(BLACK)
+  BOX 0,0,SW,32,0,RGB(30,45,75),RGB(30,45,75)
+  BOX 0,32,SW,32,0,RGB(52,46,40),RGB(52,46,40)
+
+  FOR i = 1 TO RAYS
+    ang = pa + ((i - 0.5) / RAYS - 0.5) * FOV
+    dx = COS(ang)
+    dy = SIN(ang)
+    dd = STEP3D
+    DO WHILE dd < FAR3D
+      rx = px + dx * dd
+      ry = py + dy * dd
+      IF IsWall(rx,ry) <> 0 THEN EXIT DO
+      dd = dd + STEP3D
+    LOOP
+    correctD = dd * COS(ang - pa)
+    IF correctD < 0.2 THEN correctD = 0.2
+    dist(i) = correctD
+    wallH = INT(56 / correctD)
+    IF wallH > VH THEN wallH = VH
+    wallTop = INT((VH-wallH)/2)
+    wallBottom = wallTop + wallH
+    IF wallBottom > VH-1 THEN wallBottom = VH-1
+    wallType = IsWall(rx,ry)
+    IF correctD < 2 THEN
+      wallC = RGB(160,170,190)
+    ELSEIF correctD < 4 THEN
+      wallC = RGB(110,125,155)
+    ELSEIF correctD < 7 THEN
+      wallC = RGB(75,90,120)
+    ELSE
+      wallC = RGB(45,60,85)
+    ENDIF
+    IF wallType = 2 THEN wallC = RGB(155,100,30)
+    BOX (i-1)*5,wallTop,5,wallBottom-wallTop+1,0,wallC,wallC
+    ' Inexpensive brick seams, no extra full screen pass
+    IF correctD < 5 AND wallH > 12 THEN
+      LINE (i-1)*5,wallTop+INT(wallH/2),(i-1)*5+4,wallTop+INT(wallH/2),1,RGB(40,45,60)
+    ENDIF
+  NEXT i
+
+  ' Collectible objects: cyan=health, yellow=ammo, blue=armor, green=key
+  FOR j = 1 TO 6
+    IF pickupOn(j) THEN
+      ex = pickupX(j) - px
+      ey = pickupY(j) - py
+      front = ex*COS(pa) + ey*SIN(pa)
+      side = -ex*SIN(pa) + ey*COS(pa)
+      IF front > 0.35 THEN
+        pickupSX = INT(80 + (side/front)*130)
+        pickupH = INT(14/front)
+        IF pickupH > 15 THEN pickupH = 15
+        IF pickupH < 2 THEN pickupH = 2
+        IF pickupSX >= 4 AND pickupSX <= 155 THEN
+          i = INT(pickupSX/5)+1
+          pickupD = SQR(ex*ex+ey*ey)
+          IF i >= 1 AND i <= RAYS THEN
+            IF pickupD < dist(i) - 0.15 THEN
+              SELECT CASE pickupKind(j)
+                CASE 1
+                  wallC = RGB(CYAN)
+                CASE 2
+                  wallC = RGB(YELLOW)
+                CASE 3
+                  wallC = RGB(BLUE)
+                CASE 4
+                  wallC = RGB(GREEN)
+              END SELECT
+              BOX pickupSX-2,40,5,pickupH,1,wallC,wallC
+            ENDIF
+          ENDIF
+        ENDIF
+      ENDIF
+    ENDIF
+  NEXT j
+
+  ' Sprites: depth test against the wall column
+  FOR j = 1 TO 3
+    IF enemyAlive(j) THEN
+      ex = enemyX(j) - px
+      ey = enemyY(j) - py
+      front = ex * COS(pa) + ey * SIN(pa)
+      side = -ex * SIN(pa) + ey * COS(pa)
+      IF front > 0.3 THEN
+        screenX = INT(80 + (side/front)*130)
+        enemyD = SQR(ex*ex + ey*ey)
+        enemyH = INT(40/front)
+        IF enemyH > 42 THEN enemyH = 42
+        IF enemyH < 4 THEN enemyH = 4
+        enemyW = INT(enemyH/2)
+        IF screenX >= enemyW AND screenX < 160-enemyW THEN
+          i = INT(screenX/5)+1
+          IF i >= 1 AND i <= RAYS THEN
+            IF enemyD < dist(i) - 0.15 THEN
+              BOX screenX-enemyW/2,32-enemyH/2,enemyW,enemyH,1,RGB(RED),RGB(140,30,30)
+              IF enemyH >= 10 THEN
+                LINE screenX-2,30,screenX+2,30,1,RGB(YELLOW)
+              ENDIF
+            ENDIF
+          ENDIF
+        ENDIF
+      ENDIF
+    ENDIF
+  NEXT j
+
+  ' Weapon overlay
+  IF weapon = 1 THEN
+    BOX 68,51,24,13,1,RGB(WHITE),RGB(50,55,65)
+    BOX 75,46,10,12,1,RGB(WHITE),RGB(95,105,115)
+  ELSE
+    BOX 63,53,34,11,1,RGB(WHITE),RGB(75,48,28)
+    BOX 74,44,12,14,1,RGB(WHITE),RGB(95,105,115)
+  ENDIF
+  IF shotFlash > 0 THEN
+    LINE 80,45,80,35,1,RGB(YELLOW)
+    LINE 75,40,85,40,1,RGB(YELLOW)
+  ENDIF
+  LINE 77,32,83,32,1,RGB(GREEN)
+  LINE 80,29,80,35,1,RGB(GREEN)
+
+  ' 16px HUD
+  BOX 0,64,160,16,0,RGB(10,10,15),RGB(10,10,15)
+  TEXT 1,65,"H" + STR$(hp),,,,RGB(GREEN)
+  TEXT 43,65,"A" + STR$(armor),,,,RGB(CYAN)
+  IF weapon = 1 THEN
+    TEXT 85,65,"B" + STR$(ammo),,,,RGB(YELLOW)
+  ELSE
+    TEXT 85,65,"S" + STR$(shells),,,,RGB(YELLOW)
+  ENDIF
+  TEXT 130,65,"L" + STR$(level),,,,RGB(WHITE)
+  IF keys > 0 THEN TEXT 130,72,"KL",,,,RGB(YELLOW)
+  IF msgTimer > 0 THEN
+    BOX 20,0,120,10,0,RGB(0,0,0),RGB(0,0,0)
+    TEXT 23,1,msg$,,,,RGB(YELLOW)
+  ENDIF
+  FRAMEBUFFER COPY F,N
+END SUB
+
+SUB ShowMap
+  LOCAL rowN AS INTEGER, colN AS INTEGER
+  LOCAL tileC AS INTEGER
+  CLS RGB(BLACK)
+  TEXT 4,2,"MAPA (KLAWISZ)",,,,RGB(CYAN)
+  TEXT 4,26,"PUNKTY",,,,RGB(WHITE)
+  TEXT 4,39,STR$(score),,,,RGB(GREEN)
+  FOR rowN = 1 TO 12
+    FOR colN = 1 TO 12
+      IF MID$(maze$(rowN),colN,1) = "1" THEN
+        tileC = RGB(85,115,170)
+      ELSEIF MID$(maze$(rowN),colN,1) = "2" THEN
+        tileC = RGB(155,100,30)
+      ELSE
+        tileC = RGB(20,25,35)
+      ENDIF
+      BOX 51+colN*4,12+rowN*4,4,4,0,tileC,tileC
+    NEXT colN
+  NEXT rowN
+  BOX 51+(INT(px)+1)*4,12+(INT(py)+1)*4,4,4,0,RGB(GREEN),RGB(GREEN)
+  FRAMEBUFFER COPY F,N
+  WaitKey
+END SUB
+
+SUB UpdateEnemies
+  LOCAL n AS INTEGER, mx AS FLOAT, my AS FLOAT
+  LOCAL vx AS FLOAT, vy AS FLOAT, d AS FLOAT
+  FOR n = 1 TO 3
+    IF enemyAlive(n) THEN
+      vx = px - enemyX(n)
+      vy = py - enemyY(n)
+      d = SQR(vx*vx+vy*vy)
+      IF d < 0.55 THEN
+        IF invuln = 0 THEN
+          IF armor > 0 THEN
+            armor = armor - 15
+            IF armor < 0 THEN armor = 0
+            hp = hp - 8
+            IF hp < 0 THEN hp = 0
+          ELSE
+            hp = hp - 20
+            IF hp < 0 THEN hp = 0
+          ENDIF
+          invuln = 24
+        ENDIF
+      ELSEIF d < 6 AND d > 0.001 THEN
+        mx = enemyX(n) + (vx/d) * 0.12
+        my = enemyY(n) + (vy/d) * 0.12
+        IF IsWall(mx,enemyY(n)) = 0 THEN enemyX(n) = mx
+        IF IsWall(enemyX(n),my) = 0 THEN enemyY(n) = my
+      ENDIF
+    ENDIF
+  NEXT n
+END SUB
+
+SUB Shoot
+  LOCAL jj AS INTEGER, eXv AS FLOAT, eYv AS FLOAT
+  LOCAL fwd AS FLOAT, sid AS FLOAT, aimBest AS FLOAT
+  LOCAL candidate AS INTEGER, d AS FLOAT
+  aimBest = 100
+  candidate = 0
+  FOR jj = 1 TO 3
+    IF enemyAlive(jj) THEN
+      eXv = enemyX(jj) - px
+      eYv = enemyY(jj) - py
+      fwd = eXv * COS(pa) + eYv * SIN(pa)
+      sid = ABS(-eXv * SIN(pa) + eYv * COS(pa))
+      d = SQR(eXv*eXv + eYv*eYv)
+      IF fwd > 0 AND sid < fwd * 0.12 AND d < aimBest THEN
+        aimBest = d
+        candidate = jj
+      ENDIF
+    ENDIF
+  NEXT jj
+  IF candidate = 0 THEN EXIT SUB
+  ' Trace bullet to the enemy to reject shots through walls
+  d = STEP3D
+  DO WHILE d < aimBest
+    IF IsWall(px+COS(pa)*d,py+SIN(pa)*d) THEN EXIT SUB
+    d = d + STEP3D
+  LOOP
+  enemyHP(candidate) = enemyHP(candidate) - 1
+  IF weapon = 2 THEN enemyHP(candidate) = enemyHP(candidate) - 1
+  IF enemyHP(candidate) <= 0 THEN
+    enemyAlive(candidate) = 0
+    score = score + 100
+    kills = kills + 1
+    msg$ = "WROG +100"
+    msgTimer = 18
+  ENDIF
+END SUB
+
+SUB PauseGame
+  CLS RGB(BLACK)
+  TEXT 41,22,"PAUZA",,,,RGB(YELLOW)
+  TEXT 14,45,"P GRAJ  M MENU",,,,RGB(WHITE)
+  FRAMEBUFFER COPY F,N
+  DO
+    k$ = UCASE$(INKEY$)
+    IF k$ = "P" THEN EXIT DO
+    IF k$ = "M" THEN gameState = 0: EXIT DO
+    IF k$ = "X" THEN gameState = 0: quit = 1: EXIT DO
+    PAUSE 30
+  LOOP
+END SUB
+
+SUB WaitKey
+  LOCAL kk$ AS STRING
+  DO
+    kk$ = INKEY$
+    IF kk$ <> "" THEN EXIT DO
+    PAUSE 30
+  LOOP
+END SUB

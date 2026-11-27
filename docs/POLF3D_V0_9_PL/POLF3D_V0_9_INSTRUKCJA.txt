@@ -1,0 +1,25 @@
+POLF3D v0.9 PL - PICO FPS
+========================
+Plytka: Waveshare RP2040-LCD-0.96 Rev 2.0
+Firmware docelowy: PicoMite MMBasic 7.000057
+LCD: ST7735S 160x80 (musi byc skonfigurowany)
+
+NOWOSCI:
+- Po zlikwidowaniu 3 wrogow musisz odnalezc zielone wyjscie.
+- Wyjscie znajduje sie w swiecie 3D, na radarze i na duzej mapie.
+- Mapa Q pokazuje liczbe pozostalych wrogow lub cel: WYJSCIE.
+- Przejscie etapu wymaga dojscia do wyjscia zamiast automatycznego skoku.
+- Zachowano 6 etapow, bronie, ekwipunek, wrogow i polskie menu.
+
+STEROWANIE:
+W/S ruch, A/D obrot, SPACJA strzal, 1/2 zmiana broni.
+E drzwi/sekrety, Q mapa, T radar, C celownik, F detale.
+P pauza, M menu glowne, X wyjscie.
+
+INSTALACJA:
+Wyslij plik POLF3D_V0_9_PL.BAS do PicoMite i uruchom RUN.
+Wykonaj kopie swojej poprzedniej dzialajacej wersji.
+
+UWAGI:
+Renderowanie: 32 promienie, FRAMEBUFFER COPY F,N.
+Program nie zostal przetestowany na fizycznej plytce.

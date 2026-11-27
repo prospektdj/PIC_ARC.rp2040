@@ -1,0 +1,13 @@
+POLF3D v0.8 PL
+PicoMite 7.000057 / Waveshare RP2040-LCD-0.96 Rev 2.0
+
+Nowosci: radar T, celownik C, bonus punktowy za etap,
+uzupelniona pomoc. Zachowany renderer 32 promieni,
+FRAMEBUFFER COPY F,N oraz dotychczasowa mechanika.
+
+Sterowanie: W/S ruch, A/D obrot, SPACJA strzal,
+1/2 bron, E drzwi, F detale, T radar, C celownik,
+Q mapa, P pauza, M menu, X wyjscie.
+
+Przeslij BAS do PicoMite i uruchom RUN.
+Wersja nieprzetestowana na fizycznym urzadzeniu.
